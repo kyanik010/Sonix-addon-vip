@@ -34,7 +34,7 @@ jobs:
           set -euo pipefail
           mkdir -p ~/.ssh
           chmod 700 ~/.ssh
-          printf '%s\\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          printf '%s\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
           chmod 600 ~/.ssh/id_rsa
           ssh-keyscan -H a.baby-beamup.club >> ~/.ssh/known_hosts
           ssh -i ~/.ssh/id_rsa -o IdentitiesOnly=yes dokku@a.baby-beamup.club config:set 28f6c7afa502/sonix-addons-docker PUBLIC_BASE_URL=https://28f6c7afa502-sonix-addons-docker.baby-beamup.club
