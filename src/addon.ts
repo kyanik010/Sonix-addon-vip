@@ -312,6 +312,14 @@ function sanitizeBaseUrl(u: string): string {
     return (u || '').trim().replace(/\/+$/, '');
 }
 
+// Resolve one canonical public origin for every URL exposed to Stremio or the setup UI.
+// PUBLIC_BASE_URL takes precedence over proxy headers; requestHost remains the fallback
+// for deployments that do not configure a public origin (and for local development).
+function resolvePublicBaseUrl(requestHost?: string): string {
+    if (PUBLIC_BASE_URL) return PUBLIC_BASE_URL;
+    return sanitizeBaseUrl(requestHost || lastRequestHost || `http://localhost:${port}`);
+}
+
 function bigrams(s: string): string[] {
     const t = normalizeName(s);
     if (t.length < 2) return [t];
@@ -1495,7 +1503,7 @@ builder.defineCatalogHandler(async ({ id, type, extra }: { id: string; type: str
             const clientId = store?.clientId || null;
             const hasChannels = Boolean(clientCfg && Array.isArray(clientCfg.selectedChannels) && clientCfg.selectedChannels.length > 0);
             const cardId = clientId ? `sonix_setup:${clientId}` : SONIX_SETUP_CARD_ID;
-            const host = store?.host || lastRequestHost || `http://localhost:${port}`;
+            const host = resolvePublicBaseUrl(store?.host);
             const configureUrl = clientId ? `${host}/c/${clientId}/configure` : `${host}/configure`;
             const title = hasChannels
                 ? 'تعديل قنوات ومكتبة SONIX المفضلة'
@@ -1663,7 +1671,7 @@ builder.defineMetaHandler(async ({ type, id }: { type: string; id: string }) => 
     if (type !== 'tv') return { meta: null as any };
     const store = requestContext.getStore();
     if (isSetupCardId(id)) {
-        const host = store?.host || lastRequestHost || `http://localhost:${port}`;
+        const host = resolvePublicBaseUrl(store?.host);
         const clientId = store?.clientId || parseSetupCardClientId(id);
         const clientCfg = store?.clientConfig;
         const hasChannels = Boolean(clientCfg && Array.isArray(clientCfg.selectedChannels) && clientCfg.selectedChannels.length > 0);
@@ -1842,7 +1850,7 @@ builder.defineStreamHandler(async ({ id }: { id: string }, req: any) => {
         const store = requestContext.getStore();
         // Handle SONIX Setup Card click -> opens Configure URL bound to clientId when available
         if (isSetupCardId(cleanId)) {
-            const host = store?.host || lastRequestHost || `http://localhost:${port}`;
+            const host = resolvePublicBaseUrl(store?.host);
             const clientId = store?.clientId || parseSetupCardClientId(cleanId);
             const configureUrl = clientId ? `${host}/c/${clientId}/configure` : `${host}/configure`;
             return {
@@ -1938,7 +1946,7 @@ builder.defineStreamHandler(async ({ id }: { id: string }, req: any) => {
                         } catch { }
                     }
                 } else {
-                    const currentHost = store?.host || lastRequestHost || `http://localhost:${port}`;
+                    const currentHost = resolvePublicBaseUrl(store?.host);
                     const noFreezeUrl = `${currentHost}/live/manifest.m3u8?url=${encodeURIComponent(it.url)}`;
                     streams.push({
                         name: 'SONIX NoFreeze',
@@ -2008,7 +2016,7 @@ builder.defineStreamHandler(async ({ id }: { id: string }, req: any) => {
                 } catch { }
             }
         } else if (vavooUrl) {
-            const currentHost = store?.host || lastRequestHost || `http://localhost:${port}`;
+            const currentHost = resolvePublicBaseUrl(store?.host);
             const noFreezeUrl = `${currentHost}/live/manifest.m3u8?url=${encodeURIComponent(vavooUrl)}`;
             streams.push({
                 name: 'SONIX NoFreeze',
@@ -2541,7 +2549,7 @@ app.get('/api/session/recent', async (req: Request, res: Response) => {
         if (!config) {
             return res.json({ hasSession: false });
         }
-        const host = requestContext.getStore()?.host || lastRequestHost || `http://localhost:${port}`;
+        const host = resolvePublicBaseUrl(requestContext.getStore()?.host);
         return res.json({
             hasSession: true,
             clientId: sess.clientId,
@@ -2592,7 +2600,7 @@ app.post('/api/clients', async (req: Request, res: Response) => {
         const summary = buildClientSummary(created.config);
 
         setOwnerCookie(req, res, created.clientId, created.editToken);
-        const host = requestContext.getStore()?.host || lastRequestHost || `http://localhost:${port}`;
+        const host = resolvePublicBaseUrl(requestContext.getStore()?.host);
         return res.status(201).json({
             clientId: created.clientId,
             editToken: created.editToken,
@@ -2630,7 +2638,7 @@ app.get('/api/clients/:clientId', async (req: Request, res: Response) => {
         if (authMethod === 'bearer') {
             setOwnerCookie(req, res, clientId, token);
         }
-        const host = requestContext.getStore()?.host || lastRequestHost || `http://localhost:${port}`;
+        const host = resolvePublicBaseUrl(requestContext.getStore()?.host);
         return res.json({
             config,
             summary: buildClientSummary(config),
@@ -2696,7 +2704,7 @@ app.put('/api/clients/:clientId', async (req: Request, res: Response) => {
         }
         const summary = buildClientSummary(updated);
 
-        const host = requestContext.getStore()?.host || lastRequestHost || `http://localhost:${port}`;
+        const host = resolvePublicBaseUrl(requestContext.getStore()?.host);
         return res.json({
             clientId,
             config: updated,
@@ -3009,6 +3017,25 @@ app.use((err: any, _req: Request, res: Response, _next: NextFunction) => {
 });
 
 const port = Number(process.env.PORT || 3000);
+
+// Optional canonical public origin used when generating absolute links.
+// Must be an origin only (https://host), without a path, query, or fragment.
+const PUBLIC_BASE_URL = (() => {
+    const raw = (process.env.PUBLIC_BASE_URL || '').trim();
+    if (!raw) return '';
+    try {
+        const parsed = new URL(raw);
+        if ((parsed.protocol !== 'https:' && parsed.protocol !== 'http:') ||
+            !parsed.hostname || parsed.username || parsed.password ||
+            parsed.pathname !== '/' || parsed.search || parsed.hash) {
+            throw new Error('Expected an http(s) origin without path, query, or fragment');
+        }
+        return parsed.origin;
+    } catch (err) {
+        console.warn('[SONIX] Ignoring invalid PUBLIC_BASE_URL:', (err as Error)?.message || err);
+        return '';
+    }
+})();
 // Initialize ConfigStore and pre-warm Taxonomy at startup
 getConfigStore().init().catch((err: any) => {
     console.error('[SONIX][STORAGE] Startup initialization error:', err?.message || err);
