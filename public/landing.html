@@ -1,0 +1,1217 @@
+<!doctype html>
+<html lang="ar" dir="rtl" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Sonix Addons | مكتبة القنوات المخصصة</title>
+<meta name="description" content="Sonix Addons — صمم مكتبة القنوات الخاصة بك على Stremio واختر الباقات والقنوات التي تفضلها بخصوصية وأمان.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Cairo:wght@400;600;700;800&family=Manrope:wght@500;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+  --bg:#0C0F24; --bg2:#12163A; --surface:#161B40; --surface2:#1E2452; --line:rgba(170,160,255,.16);
+  --text:#EEF0FF; --muted:#9EA3CC; --brand:#8A6CFF; --brand-ink:#140B3A; --live:#FF4D6D; --easy:#2FD89A; --mflow:#5BC0FF;
+  --warn:#F5B841; --glow:rgba(138,108,255,.28);
+  --body:"Cairo","Manrope",system-ui,-apple-system,sans-serif;
+  --r-lg:20px; --r-md:14px; --r-sm:10px;
+  color-scheme:dark;
+}
+:root[data-theme="light"]{
+  --bg:#F2F1FB; --bg2:#E8E6F8; --surface:#FFFFFF; --surface2:#F1EFFD; --line:rgba(60,40,160,.14);
+  --text:#17163A; --muted:#5D5C85; --brand:#6A48F0; --brand-ink:#FFFFFF; --live:#E0304F; --easy:#0FA56D; --mflow:#1A8FD6;
+  --warn:#C98208; --glow:rgba(106,72,240,.18);
+  color-scheme:light;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth}
+body{
+  margin:0;direction:rtl;text-align:right;background:var(--bg);color:var(--text);
+  font:500 15px/1.65 var(--body);-webkit-font-smoothing:antialiased;overflow-x:hidden;
+}
+body::before{
+  content:"";position:fixed;inset:0;pointer-events:none;z-index:0;
+  background:radial-gradient(900px 550px at 80% -10%, var(--glow), transparent 60%),
+             radial-gradient(700px 450px at -10% 105%, rgba(255,77,109,.10), transparent 60%);
+}
+a{color:inherit}
+button,input,select{font:inherit;color:inherit}
+:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.wrap{position:relative;z-index:1;width:min(1260px,100% - 32px);margin-inline:auto}
+
+/* Top bar */
+.top{
+  position:sticky;top:0;z-index:30;backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);
+  background:color-mix(in srgb,var(--bg) 78%,transparent);border-bottom:1px solid var(--line);
+}
+.top-in{display:flex;align-items:center;gap:14px;min-height:66px;flex-wrap:wrap;padding-block:8px}
+.logo{display:flex;align-items:center;gap:10px;text-decoration:none;font:800 19px/1 var(--body)}
+.logo img{height:38px;width:auto;filter:drop-shadow(0 4px 12px var(--glow))}
+.top-actions{margin-right:auto;display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.pill-btn{
+  display:inline-flex;align-items:center;gap:7px;padding:8px 14px;border-radius:10px;
+  border:1px solid var(--line);background:var(--surface);color:var(--text);font-weight:700;font-size:13px;cursor:pointer;
+  text-decoration:none;transition:border-color .2s,transform .15s,background .2s;
+}
+.pill-btn:hover{border-color:var(--brand);background:var(--surface2)}
+.ver{font-size:12px;padding:5px 10px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);color:var(--muted);font-weight:700}
+
+/* Storage / Status notice */
+.notice{
+  margin-top:16px;padding:12px 16px;border-radius:var(--r-md);border:1px solid color-mix(in srgb,var(--warn) 45%,transparent);
+  background:color-mix(in srgb,var(--warn) 10%,var(--surface));font-size:13px;display:flex;align-items:center;gap:10px;justify-content:space-between;flex-wrap:wrap;
+}
+.notice.hidden{display:none}
+.notice b{color:var(--warn)}
+
+/* Hero */
+.hero{padding:28px 0 18px;display:grid;grid-template-columns:1.3fr .9fr;gap:22px;align-items:center}
+.hero-tag{
+  display:inline-flex;align-items:center;gap:8px;padding:5px 12px;border-radius:8px;font-size:12px;font-weight:700;
+  color:var(--easy);background:color-mix(in srgb,var(--easy) 12%,transparent);border:1px solid color-mix(in srgb,var(--easy) 35%,transparent);margin-bottom:12px;
+}
+.hero-tag i{width:8px;height:8px;border-radius:50%;background:var(--easy);display:inline-block}
+.hero h1{margin:0 0 10px;font:800 clamp(28px,3.8vw,44px)/1.18 var(--body);letter-spacing:-.02em}
+.hero p{margin:0;color:var(--muted);font-size:15px;max-width:58ch}
+.stats-grid{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+.stat-card{
+  padding:16px;border-radius:var(--r-md);background:var(--surface);border:1px solid var(--line);
+}
+.stat-card .val{font:800 24px/1.1 "Manrope",var(--body);color:var(--brand);margin-bottom:4px}
+.stat-card .lbl{font-size:12px;color:var(--muted);font-weight:600}
+
+/* Client Unlock Banner */
+.unlock-box{
+  margin:14px 0 6px;padding:18px;border-radius:var(--r-lg);background:var(--surface);border:1px solid color-mix(in srgb,var(--brand) 50%,var(--line));
+  display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:14px;
+}
+.unlock-box.hidden{display:none}
+.unlock-form{display:flex;gap:8px;flex-wrap:wrap;flex:1;min-width:260px;max-width:560px}
+.unlock-form input{flex:1;min-width:180px;padding:10px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2)}
+
+/* Search & Toolbar */
+.toolbar{
+  margin:18px 0 16px;padding:16px;border-radius:var(--r-lg);background:var(--surface);border:1px solid var(--line);
+  display:flex;flex-direction:column;gap:14px;
+}
+.search-row{display:flex;gap:10px;flex-wrap:wrap;align-items:center}
+.search-input-wrap{position:relative;flex:1;min-width:240px}
+.search-input-wrap input{
+  width:100%;padding:12px 16px;border-radius:12px;border:1px solid var(--line);background:var(--bg2);
+  font-size:15px;outline:none;transition:border-color .2s,box-shadow .2s;
+}
+.search-input-wrap input:focus{border-color:var(--brand);box-shadow:0 0 0 3px color-mix(in srgb,var(--brand) 22%,transparent)}
+.tabs{display:flex;gap:8px;flex-wrap:wrap}
+.tab{
+  padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);color:var(--muted);
+  font-weight:700;font-size:13px;cursor:pointer;transition:all .18s;
+}
+.tab.active{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+
+/* Global Search Results Box */
+.global-results{
+  border-top:1px solid var(--line);padding-top:14px;display:none;
+}
+.global-results.open{display:block}
+.search-res-head{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:13px;color:var(--muted)}
+.channel-grid-sm{display:grid;grid-template-columns:repeat(auto-fill,minmax(240px,1fr));gap:10px;max-height:360px;overflow:auto;padding:2px}
+
+/* Main Workspace Layout */
+.workspace{display:grid;grid-template-columns:minmax(0,1fr) 390px;gap:22px;align-items:start;padding-bottom:64px}
+.cat-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(220px,1fr));gap:12px}
+.cat-card{
+  position:relative;display:flex;flex-direction:column;gap:10px;padding:16px;border-radius:var(--r-md);
+  background:var(--surface);border:1px solid var(--line);cursor:pointer;text-align:right;
+  transition:transform .16s,border-color .2s,background .2s;
+}
+.cat-card:hover{transform:translateY(-2px);border-color:color-mix(in srgb,var(--brand) 60%,var(--line));background:var(--surface2)}
+.cat-card.has-sel{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 10%,var(--surface))}
+.cat-top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.cat-badge{
+  width:40px;height:40px;border-radius:11px;display:grid;place-items:center;font:800 13px/1 "Manrope",sans-serif;
+  background:var(--surface2);border:1px solid var(--line);color:var(--brand);flex:none;
+}
+.cat-kind{font-size:11px;font-weight:700;padding:3px 8px;border-radius:6px;background:var(--bg2);color:var(--muted);border:1px solid var(--line)}
+.cat-name{font:800 16px/1.25 "Manrope",var(--body);margin:2px 0 0}
+.cat-ar{font-size:13px;color:var(--muted)}
+.cat-foot{display:flex;align-items:center;justify-content:space-between;margin-top:auto;padding-top:8px;border-top:1px solid var(--line);font-size:12px;color:var(--muted);font-weight:700}
+.cat-sel-count{color:var(--easy)}
+
+/* Sidebar: Selected summary & Config */
+.sidebar{position:sticky;top:82px;display:flex;flex-direction:column;gap:16px}
+.panel{background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);padding:20px}
+.panel h2{margin:0 0 6px;font:800 18px/1.25 var(--body)}
+.panel .sub{margin:0 0 14px;font-size:13px;color:var(--muted)}
+
+.sel-summary-head{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:12px}
+.sel-list{display:flex;flex-direction:column;gap:8px;max-height:280px;overflow:auto;padding-left:2px}
+.sel-cat-box{border:1px solid var(--line);border-radius:12px;background:var(--bg2);padding:10px 12px}
+.sel-cat-row{display:flex;align-items:center;justify-content:space-between;gap:8px;font-size:13px;font-weight:700}
+.sel-cat-channels{margin-top:8px;display:flex;flex-wrap:wrap;gap:6px}
+.ch-chip{
+  display:inline-flex;align-items:center;gap:6px;padding:3px 8px;border-radius:6px;
+  background:var(--surface);border:1px solid var(--line);font-size:11px;font-weight:600;
+}
+.ch-chip button{border:0;background:none;color:var(--live);cursor:pointer;font-weight:800;padding:0 2px;line-height:1}
+.empty-sel{
+  padding:20px 14px;border-radius:12px;border:1px dashed var(--line);text-align:center;color:var(--muted);font-size:13px;
+}
+
+/* Controls & Proxy */
+.field{display:block;margin-bottom:12px}
+.field label{display:block;font-size:12px;font-weight:700;margin-bottom:5px;color:var(--muted)}
+.field input{width:100%;padding:10px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg2);outline:none;font-size:13px}
+.field input:focus{border-color:var(--brand)}
+.seg-3{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin-bottom:12px}
+.seg-3 button{
+  padding:8px 6px;border-radius:9px;border:1px solid var(--line);background:var(--bg2);
+  color:var(--muted);font-size:12px;font-weight:700;cursor:pointer;transition:all .15s;
+}
+.seg-3 button.active{background:var(--brand);color:var(--brand-ink);border-color:transparent}
+.proxy-fields.hidden{display:none}
+.toggle-row{display:flex;align-items:center;justify-content:space-between;gap:10px;padding:8px 0;font-size:13px;border-top:1px solid var(--line)}
+.toggle-row:first-of-type{border-top:0}
+.toggle-row input[type="checkbox"]{width:18px;height:18px;accent-color:var(--brand);cursor:pointer}
+
+/* Primary Buttons */
+.btn{
+  width:100%;display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:12px 16px;border-radius:12px;
+  border:0;background:var(--brand);color:var(--brand-ink);font-weight:800;font-size:14px;cursor:pointer;
+  text-decoration:none;transition:opacity .18s,transform .15s;
+}
+.btn:hover{transform:translateY(-1px)}
+.btn:disabled{opacity:.45;cursor:not-allowed;transform:none}
+.btn.sec{background:var(--surface2);color:var(--text);border:1px solid var(--line)}
+.btn.easy{background:var(--easy);color:#042419}
+.btn-sm{padding:7px 11px;font-size:12px;border-radius:8px;width:auto}
+
+/* Result Manifest Box */
+.result-box{margin-top:14px;padding-top:14px;border-top:1px solid var(--line);display:flex;flex-direction:column;gap:10px}
+.result-box.hidden{display:none}
+.mono-box{
+  padding:9px 11px;border-radius:9px;background:var(--bg2);border:1px solid var(--line);
+  font:600 12px/1.4 ui-monospace,SFMono-Regular,monospace;word-break:break-all;direction:ltr;text-align:left;
+}
+.btn-row{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+
+/* Channel Item Card */
+.ch-item{
+  display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:11px;border:1px solid var(--line);
+  background:var(--bg2);cursor:pointer;user-select:none;transition:border-color .15s,background .15s;
+}
+.ch-item:hover{border-color:color-mix(in srgb,var(--brand) 50%,var(--line))}
+.ch-item.checked{border-color:var(--brand);background:color-mix(in srgb,var(--brand) 14%,var(--bg2))}
+.ch-item input[type="checkbox"]{width:17px;height:17px;accent-color:var(--brand);flex:none;cursor:pointer}
+.ch-logo{width:34px;height:34px;border-radius:8px;background:var(--surface);border:1px solid var(--line);object-fit:contain;flex:none;padding:2px}
+.ch-fallback{
+  width:34px;height:34px;border-radius:8px;background:var(--surface2);border:1px solid var(--line);
+  display:grid;place-items:center;font:800 11px/1 "Manrope",sans-serif;color:var(--brand);flex:none;
+}
+.ch-meta{min-width:0;flex:1}
+.ch-title{font-size:13px;font-weight:700;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;direction:ltr;text-align:left}
+.ch-sub{display:flex;align-items:center;gap:6px;margin-top:2px;font-size:11px;color:var(--muted)}
+.q-badge{
+  padding:1px 6px;border-radius:5px;font:800 10px/1.4 "Manrope",sans-serif;
+  background:var(--surface);border:1px solid var(--line);color:var(--text);
+}
+.q-badge.q-4k{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 45%,transparent)}
+.q-badge.q-fhd{color:var(--easy);border-color:color-mix(in srgb,var(--easy) 45%,transparent)}
+.q-badge.q-hd{color:var(--mflow);border-color:color-mix(in srgb,var(--mflow) 45%,transparent)}
+
+/* Category Drawer Modal */
+.modal-backdrop{
+  position:fixed;inset:0;z-index:60;background:rgba(6,8,22,.72);backdrop-filter:blur(6px);
+  display:none;align-items:center;justify-content:center;padding:18px;
+}
+.modal-backdrop.open{display:flex}
+.modal{
+  width:min(960px,100%);max-height:88vh;display:flex;flex-direction:column;
+  background:var(--surface);border:1px solid var(--line);border-radius:var(--r-lg);overflow:hidden;
+  box-shadow:0 24px 70px rgba(0,0,0,.55);
+}
+.modal-head{
+  padding:18px 22px;border-bottom:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+.modal-title h3{margin:0;font:800 20px/1.2 "Manrope",var(--body)}
+.modal-title span{font-size:13px;color:var(--muted)}
+.modal-controls{
+  padding:14px 22px;background:var(--bg2);border-bottom:1px solid var(--line);display:flex;gap:10px;flex-wrap:wrap;align-items:center;
+}
+.modal-controls input{
+  flex:1;min-width:200px;padding:9px 13px;border-radius:10px;border:1px solid var(--line);background:var(--surface);outline:none;
+}
+.modal-controls select{
+  padding:9px 12px;border-radius:10px;border:1px solid var(--line);background:var(--surface);font-size:13px;font-weight:700;
+}
+.modal-body{padding:18px 22px;overflow:auto;flex:1}
+.modal-channels{display:grid;grid-template-columns:repeat(auto-fill,minmax(255px,1fr));gap:10px}
+.modal-foot{
+  padding:14px 22px;border-top:1px solid var(--line);display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;
+}
+
+.status-pill{display:inline-flex;align-items:center;gap:6px;padding:5px 10px;border-radius:8px;font-size:12px;font-weight:700;background:var(--surface2);border:1px solid var(--line);color:var(--muted)}
+.status-pill i{width:7px;height:7px;border-radius:50%;background:var(--muted);display:inline-block}
+.status-pill.ok{color:var(--easy);border-color:color-mix(in srgb,var(--easy) 40%,transparent)}
+.status-pill.ok i{background:var(--easy)}
+.status-pill.warn{color:var(--warn);border-color:color-mix(in srgb,var(--warn) 40%,transparent)}
+.status-pill.warn i{background:var(--warn)}
+.status-pill.err{color:var(--live);border-color:color-mix(in srgb,var(--live) 40%,transparent)}
+.status-pill.err i{background:var(--live)}
+.save-err{margin-top:10px;padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--live) 50%,transparent);background:color-mix(in srgb,var(--live) 12%,var(--bg2));color:var(--live);font-size:12px;font-weight:700}
+.save-err.hidden{display:none}
+.verify-box{padding:10px 12px;border-radius:10px;border:1px solid color-mix(in srgb,var(--easy) 42%,transparent);background:color-mix(in srgb,var(--easy) 10%,var(--bg2));font-size:12px;line-height:1.55}
+.verify-box b{color:var(--easy)}
+
+.toast{
+  position:fixed;bottom:22px;left:50%;transform:translateX(-50%) translateY(20px);z-index:80;
+  padding:10px 18px;border-radius:10px;background:var(--text);color:var(--bg);font-weight:700;font-size:13px;
+  opacity:0;pointer-events:none;transition:opacity .2s,transform .2s;
+}
+.toast.show{opacity:1;transform:translateX(-50%) translateY(0)}
+
+@media (max-width: 980px){
+  .hero{grid-template-columns:1fr}
+  .workspace{grid-template-columns:1fr}
+  .sidebar{position:static}
+}
+</style>
+</head>
+<body>
+<header class="top">
+  <div class="wrap top-in">
+    <a class="logo" href="/configure">
+      <img src="https://raw.githubusercontent.com/kyanik010/New-sonix/Back9/app/src/main/res/drawable-nodpi/liquid_logo_horizontal.png" alt="SONIX">
+      <span>SONIX Addons</span>
+    </a>
+    <div class="top-actions">
+      <span id="serverStatusBadge" class="status-pill"><i></i> جاري فحص الخادم...</span>
+      <span id="storageStatusBadge" class="status-pill">التخزين: —</span>
+      <span id="clientBadge" class="ver" style="display:none"></span>
+      <button type="button" class="pill-btn" id="openRestoreBtn">استعادة مكتبة</button>
+      <button type="button" class="pill-btn" id="themeBtn">تبديل المظهر</button>
+      <a class="pill-btn" href="/configure" id="newLibBtn" style="display:none">مكتبة جديدة</a>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div id="storageNotice" class="notice hidden"></div>
+
+  <section class="hero">
+    <div>
+      <div class="hero-tag"><i></i> مكتبة قنوات احترافية مخصصة لكل عميل</div>
+      <h1>صمم مكتبة القنوات الخاصة بك على Stremio</h1>
+      <p>الإضافة تبدأ فارغة تماماً — تصفح التصنيفات والشبكات العالمية، اختر القنوات والجودات التي تريدها فقط، واحفظ إعداداتك المستقلة مع حماية مشفرة لبيانات البروكسي.</p>
+    </div>
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="val" id="statCats">—</div>
+        <div class="lbl">تصنيف وشبكة</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="statChannels">—</div>
+        <div class="lbl">قناة مصنفة</div>
+      </div>
+      <div class="stat-card">
+        <div class="val" id="statCoverage">—</div>
+        <div class="lbl">دقة التصنيف</div>
+      </div>
+    </div>
+  </section>
+
+  <section id="unlockBox" class="unlock-box hidden">
+    <div>
+      <strong style="display:block;font-size:15px">استعادة وتعديل المكتبة المحفوظة</strong>
+      <span style="font-size:13px;color:var(--muted)">أدخل معرف المكتبة ومفتاح الإدارة السري لتحميل قنواتك وتعديلها على نفس رابط Manifest.</span>
+    </div>
+    <form id="unlockForm" class="unlock-form">
+      <input type="text" id="unlockClientIdInput" placeholder="معرف المكتبة (snx_...)" autocomplete="off" dir="ltr" style="max-width:190px">
+      <input type="password" id="unlockTokenInput" placeholder="مفتاح الإدارة السري (Edit Key)..." autocomplete="off">
+      <button type="submit" class="btn btn-sm">استعادة المكتبة</button>
+    </form>
+  </section>
+
+  <section class="toolbar">
+    <div class="search-row">
+      <div class="search-input-wrap">
+        <input type="search" id="globalSearch" placeholder="ابحث عن قناة أو شبكة (مثال: EUROSPORT, SKY, beIN SPORTS, DAZN, CNN)...">
+      </div>
+      <button type="button" class="pill-btn" id="clearSearchBtn" style="display:none">مسح البحث</button>
+    </div>
+    <div class="tabs" id="kindTabs">
+      <button type="button" class="tab active" data-kind="all">جميع التصنيفات</button>
+      <button type="button" class="tab" data-kind="brand">الشبكات والباقات</button>
+      <button type="button" class="tab" data-kind="general">التصنيفات العامة</button>
+      <button type="button" class="tab" data-kind="review">للمراجعة (غير مصنف)</button>
+    </div>
+    <div id="globalResults" class="global-results">
+      <div class="search-res-head">
+        <span id="globalResultsMeta">نتائج البحث</span>
+      </div>
+      <div id="globalChannelResults" class="channel-grid-sm"></div>
+    </div>
+  </section>
+
+  <section class="workspace">
+    <div>
+      <div id="categoriesGrid" class="cat-grid"></div>
+    </div>
+
+    <aside class="sidebar">
+      <div class="panel">
+        <div class="sel-summary-head">
+          <div>
+            <h2>قنواتي المختارة</h2>
+            <p class="sub" id="selStats">0 قناة ضمن 0 تصنيف</p>
+          </div>
+          <button type="button" class="pill-btn" id="clearAllBtn" style="font-size:12px">مسح الكل</button>
+        </div>
+        <div id="selectedList" class="sel-list">
+          <div class="empty-sel">لم تختر أي قناة بعد. افتح أي تصنيف من القائمة واختر قنواتك المفضلة.</div>
+        </div>
+      </div>
+
+      <div class="panel">
+        <h2>إعدادات البث والبروكسي</h2>
+        <p class="sub">تُحفظ بيانات البروكسي مشفرة على الخادم ولا تظهر أبداً في رابط Manifest.</p>
+
+        <div class="seg-3" id="proxyModeSeg">
+          <button type="button" data-mode="none" class="active">مباشر / NoFreeze</button>
+          <button type="button" data-mode="easyproxy">EasyProxy</button>
+          <button type="button" data-mode="mediaflow">MediaFlow</button>
+        </div>
+
+        <div id="proxyFields" class="proxy-fields hidden">
+          <label class="field">
+            <span>رابط البروكسي (Proxy URL)</span>
+            <input type="url" id="proxyUrlInput" placeholder="https://your-proxy.example.com" dir="ltr">
+          </label>
+          <label class="field">
+            <span id="proxyPassLabel">كلمة مرور البروكسي (API Password)</span>
+            <input type="password" id="proxyPassInput" placeholder="أدخل كلمة المرور..." autocomplete="new-password" dir="ltr">
+          </label>
+          <div class="toggle-row">
+            <span>تضمين البث المباشر كخيار إضافي</span>
+            <input type="checkbox" id="showCleanInput">
+          </div>
+        </div>
+
+        <div class="toggle-row">
+          <span>عرض التصنيفات في الشاشة الرئيسية لـ Stremio</span>
+          <input type="checkbox" id="homeCatalogsInput" checked>
+        </div>
+
+        <div class="toggle-row">
+          <span>إظهار بطاقة «تعديل القنوات» في الشاشة الرئيسية</span>
+          <input type="checkbox" id="showSetupCardInput" checked>
+        </div>
+
+        <div style="margin-top:14px">
+          <button type="button" class="btn" id="saveBtn" disabled>إنشاء وحفظ مكتبتي</button>
+          <div id="saveErrorBox" class="save-err hidden"></div>
+        </div>
+
+        <div id="resultBox" class="result-box hidden">
+          <div id="verifyOut" class="verify-box hidden"></div>
+          <div>
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--muted)">رابط الإضافة في Stremio و Nuvio (Manifest URL):</div>
+            <div class="mono-box" id="manifestUrlOut"></div>
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-sm sec" id="copyManifestBtn">نسخ رابط Manifest</button>
+            <a class="btn btn-sm easy" id="openStremioBtn" href="#">فتح / تحديث في Stremio</a>
+          </div>
+          <div class="btn-row">
+            <a class="btn btn-sm sec" id="openStremioWebBtn" href="#" target="_blank" rel="noopener">فتح في Stremio Web</a>
+            <a class="btn btn-sm sec" id="openConfigPageBtn" href="#">فتح صفحة المكتبة</a>
+          </div>
+          <button type="button" class="btn btn-sm sec" id="verifyLiveBtn" style="width:100%">فحص ظهور القنوات في Manifest والكتالوج</button>
+
+          <div id="editKeyBlock" style="margin-top:6px;padding-top:10px;border-top:1px dashed var(--line)">
+            <div style="font-size:12px;font-weight:700;margin-bottom:4px;color:var(--warn)">مفتاح ورابط التعديل السري (احتفظ به للعودة لاحقاً):</div>
+            <div class="mono-box" id="editUrlOut"></div>
+            <button type="button" class="btn btn-sm sec" id="copyEditUrlBtn" style="margin-top:6px;width:100%">نسخ رابط التعديل السري</button>
+          </div>
+        </div>
+      </div>
+    </aside>
+  </section>
+</main>
+
+<!-- Category Channels Modal -->
+<div class="modal-backdrop" id="catModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+  <div class="modal">
+    <div class="modal-head">
+      <div class="modal-title">
+        <h3 id="modalTitle">Category</h3>
+        <span id="modalSubtitle">0 قناة</span>
+      </div>
+      <div style="display:flex;gap:8px;align-items:center">
+        <button type="button" class="pill-btn" id="modalSelectAllBtn">تحديد الكل</button>
+        <button type="button" class="pill-btn" id="modalDeselectAllBtn">إلغاء الكل</button>
+        <button type="button" class="pill-btn" id="modalCloseBtn">إغلاق</button>
+      </div>
+    </div>
+    <div class="modal-controls">
+      <input type="search" id="modalSearchInput" placeholder="ابحث داخل هذا التصنيف...">
+      <select id="modalQualitySelect">
+        <option value="ALL">جميع الجودات</option>
+        <option value="4K">4K / UHD</option>
+        <option value="FHD">FHD (1080p)</option>
+        <option value="HD">HD (720p)</option>
+        <option value="SD">SD</option>
+        <option value="STANDARD">قياسي (Standard)</option>
+      </select>
+    </div>
+    <div class="modal-body">
+      <div id="modalChannels" class="modal-channels"></div>
+    </div>
+    <div class="modal-foot">
+      <span id="modalFootInfo" style="font-size:13px;color:var(--muted)"></span>
+      <button type="button" class="btn btn-sm" id="modalDoneBtn">تم</button>
+    </div>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+(function(){
+  'use strict';
+
+  const state = {
+    categories: [],
+    kindFilter: 'all',
+    selectedIds: new Set(),
+    channelCache: new Map(), // id -> channel metadata
+    currentModalCat: null,
+    modalItems: [],
+    modalAllIds: [],
+    proxyMode: 'none',
+    clientId: null,
+    editToken: null,
+    isAuthorized: false,
+    hasSavedProxyPassword: false,
+    manifestUrl: '',
+    configureUrl: '',
+  };
+
+  // Detect /c/:clientId/configure
+  const pathMatch = location.pathname.match(/^\/c\/([^/]+)\/configure\/?$/);
+  if (pathMatch) {
+    state.clientId = decodeURIComponent(pathMatch[1]);
+  }
+  if (location.hash && location.hash.startsWith('#key=')) {
+    state.editToken = decodeURIComponent(location.hash.slice(5));
+    try { history.replaceState(null, '', location.pathname + location.search); } catch(_) {}
+  }
+
+  const el = {
+    themeBtn: document.getElementById('themeBtn'),
+    serverStatusBadge: document.getElementById('serverStatusBadge'),
+    storageStatusBadge: document.getElementById('storageStatusBadge'),
+    openRestoreBtn: document.getElementById('openRestoreBtn'),
+    storageNotice: document.getElementById('storageNotice'),
+    statCats: document.getElementById('statCats'),
+    statChannels: document.getElementById('statChannels'),
+    statCoverage: document.getElementById('statCoverage'),
+    unlockBox: document.getElementById('unlockBox'),
+    unlockForm: document.getElementById('unlockForm'),
+    unlockClientIdInput: document.getElementById('unlockClientIdInput'),
+    unlockTokenInput: document.getElementById('unlockTokenInput'),
+    clientBadge: document.getElementById('clientBadge'),
+    newLibBtn: document.getElementById('newLibBtn'),
+    globalSearch: document.getElementById('globalSearch'),
+    clearSearchBtn: document.getElementById('clearSearchBtn'),
+    globalResults: document.getElementById('globalResults'),
+    globalResultsMeta: document.getElementById('globalResultsMeta'),
+    globalChannelResults: document.getElementById('globalChannelResults'),
+    kindTabs: document.getElementById('kindTabs'),
+    categoriesGrid: document.getElementById('categoriesGrid'),
+    selStats: document.getElementById('selStats'),
+    selectedList: document.getElementById('selectedList'),
+    clearAllBtn: document.getElementById('clearAllBtn'),
+    proxyModeSeg: document.getElementById('proxyModeSeg'),
+    proxyFields: document.getElementById('proxyFields'),
+    proxyUrlInput: document.getElementById('proxyUrlInput'),
+    proxyPassInput: document.getElementById('proxyPassInput'),
+    proxyPassLabel: document.getElementById('proxyPassLabel'),
+    showCleanInput: document.getElementById('showCleanInput'),
+    homeCatalogsInput: document.getElementById('homeCatalogsInput'),
+    showSetupCardInput: document.getElementById('showSetupCardInput'),
+    saveBtn: document.getElementById('saveBtn'),
+    saveErrorBox: document.getElementById('saveErrorBox'),
+    resultBox: document.getElementById('resultBox'),
+    verifyOut: document.getElementById('verifyOut'),
+    manifestUrlOut: document.getElementById('manifestUrlOut'),
+    copyManifestBtn: document.getElementById('copyManifestBtn'),
+    openStremioBtn: document.getElementById('openStremioBtn'),
+    openStremioWebBtn: document.getElementById('openStremioWebBtn'),
+    openConfigPageBtn: document.getElementById('openConfigPageBtn'),
+    verifyLiveBtn: document.getElementById('verifyLiveBtn'),
+    editKeyBlock: document.getElementById('editKeyBlock'),
+    editUrlOut: document.getElementById('editUrlOut'),
+    copyEditUrlBtn: document.getElementById('copyEditUrlBtn'),
+    catModal: document.getElementById('catModal'),
+    modalTitle: document.getElementById('modalTitle'),
+    modalSubtitle: document.getElementById('modalSubtitle'),
+    modalSearchInput: document.getElementById('modalSearchInput'),
+    modalQualitySelect: document.getElementById('modalQualitySelect'),
+    modalChannels: document.getElementById('modalChannels'),
+    modalFootInfo: document.getElementById('modalFootInfo'),
+    modalSelectAllBtn: document.getElementById('modalSelectAllBtn'),
+    modalDeselectAllBtn: document.getElementById('modalDeselectAllBtn'),
+    modalCloseBtn: document.getElementById('modalCloseBtn'),
+    modalDoneBtn: document.getElementById('modalDoneBtn'),
+    toast: document.getElementById('toast'),
+  };
+
+  function showToast(msg) {
+    el.toast.textContent = msg;
+    el.toast.classList.add('show');
+    clearTimeout(showToast._t);
+    showToast._t = setTimeout(() => el.toast.classList.remove('show'), 2600);
+  }
+
+  // Theme toggle
+  el.themeBtn.addEventListener('click', () => {
+    const cur = document.documentElement.getAttribute('data-theme') || 'dark';
+    document.documentElement.setAttribute('data-theme', cur === 'dark' ? 'light' : 'dark');
+  });
+
+  function badgeCode(name) {
+    const clean = String(name || 'TV').replace(/[^A-Za-z0-9]+/g, ' ').trim().split(/\s+/);
+    if (clean.length >= 2) return (clean[0][0] + clean[1][0]).toUpperCase();
+    return String(clean[0] || 'TV').slice(0, 3).toUpperCase();
+  }
+
+  function qualityClass(q) {
+    if (q === '4K') return 'q-4k';
+    if (q === 'FHD') return 'q-fhd';
+    if (q === 'HD') return 'q-hd';
+    return '';
+  }
+
+  function createChannelCard(ch, onToggle) {
+    state.channelCache.set(ch.id, ch);
+    const label = document.createElement('label');
+    const isChecked = state.selectedIds.has(ch.id);
+    label.className = 'ch-item' + (isChecked ? ' checked' : '');
+
+    const cb = document.createElement('input');
+    cb.type = 'checkbox';
+    cb.checked = isChecked;
+    cb.addEventListener('change', () => {
+      if (cb.checked) state.selectedIds.add(ch.id);
+      else state.selectedIds.delete(ch.id);
+      label.classList.toggle('checked', cb.checked);
+      onToggle();
+    });
+    label.appendChild(cb);
+
+    if (ch.logo && /^https?:\/\//i.test(ch.logo)) {
+      const img = document.createElement('img');
+      img.className = 'ch-logo';
+      img.alt = ch.name;
+      img.loading = 'lazy';
+      img.src = ch.logo;
+      img.addEventListener('error', () => {
+        const fb = document.createElement('div');
+        fb.className = 'ch-fallback';
+        fb.textContent = badgeCode(ch.name);
+        if (img.parentNode) img.parentNode.replaceChild(fb, img);
+      });
+      label.appendChild(img);
+    } else {
+      const fb = document.createElement('div');
+      fb.className = 'ch-fallback';
+      fb.textContent = badgeCode(ch.name);
+      label.appendChild(fb);
+    }
+
+    const meta = document.createElement('div');
+    meta.className = 'ch-meta';
+    const title = document.createElement('div');
+    title.className = 'ch-title';
+    title.textContent = ch.name;
+    meta.appendChild(title);
+
+    const sub = document.createElement('div');
+    sub.className = 'ch-sub';
+    const qb = document.createElement('span');
+    qb.className = 'q-badge ' + qualityClass(ch.quality);
+    qb.textContent = ch.quality === 'STANDARD' ? 'STD' : ch.quality;
+    sub.appendChild(qb);
+    if (ch.brandName) {
+      const bt = document.createElement('span');
+      bt.textContent = ch.brandName;
+      sub.appendChild(bt);
+    }
+    meta.appendChild(sub);
+    label.appendChild(meta);
+    return label;
+  }
+
+  function countSelectedInCategory(catSlug) {
+    let count = 0;
+    for (const id of state.selectedIds) {
+      const ch = state.channelCache.get(id);
+      if (ch && Array.isArray(ch.categories) && ch.categories.includes(catSlug)) count++;
+    }
+    return count;
+  }
+
+  function renderCategories() {
+    el.categoriesGrid.innerHTML = '';
+    const list = state.categories.filter(c => state.kindFilter === 'all' || c.kind === state.kindFilter);
+    if (!list.length) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--muted)';
+      p.textContent = 'لا توجد تصنيفات مطابقة حالياً.';
+      el.categoriesGrid.appendChild(p);
+      return;
+    }
+    for (const cat of list) {
+      const selCount = countSelectedInCategory(cat.slug);
+      const card = document.createElement('button');
+      card.type = 'button';
+      card.className = 'cat-card' + (selCount > 0 ? ' has-sel' : '');
+      card.addEventListener('click', () => openCategoryModal(cat));
+
+      const top = document.createElement('div');
+      top.className = 'cat-top';
+      const badge = document.createElement('div');
+      badge.className = 'cat-badge';
+      badge.textContent = badgeCode(cat.name);
+      const kind = document.createElement('span');
+      kind.className = 'cat-kind';
+      kind.textContent = cat.kind === 'brand' ? 'شبكة' : (cat.kind === 'general' ? 'تصنيف عام' : 'مراجعة');
+      top.appendChild(badge);
+      top.appendChild(kind);
+      card.appendChild(top);
+
+      const nm = document.createElement('div');
+      nm.className = 'cat-name';
+      nm.textContent = cat.name;
+      card.appendChild(nm);
+
+      const ar = document.createElement('div');
+      ar.className = 'cat-ar';
+      ar.textContent = cat.nameAr || '';
+      card.appendChild(ar);
+
+      const foot = document.createElement('div');
+      foot.className = 'cat-foot';
+      const totalSpan = document.createElement('span');
+      totalSpan.textContent = cat.channelCount + ' قناة';
+      const selSpan = document.createElement('span');
+      selSpan.className = selCount > 0 ? 'cat-sel-count' : '';
+      selSpan.textContent = selCount > 0 ? ('مختار: ' + selCount) : 'افتح للاختيار';
+      foot.appendChild(totalSpan);
+      foot.appendChild(selSpan);
+      card.appendChild(foot);
+
+      el.categoriesGrid.appendChild(card);
+    }
+  }
+
+  function renderSelectedSummary() {
+    const selectedList = Array.from(state.selectedIds);
+    el.saveBtn.disabled = selectedList.length === 0;
+    el.saveBtn.textContent = (state.clientId && (state.editToken || state.isAuthorized))
+      ? 'حفظ التعديلات على مكتبتي'
+      : 'إنشاء وحفظ مكتبتي';
+
+    if (selectedList.length === 0) {
+      el.selStats.textContent = '0 قناة ضمن 0 تصنيف';
+      el.selectedList.innerHTML = '';
+      const empty = document.createElement('div');
+      empty.className = 'empty-sel';
+      empty.textContent = 'لم تختر أي قناة بعد. افتح أي تصنيف من القائمة واختر قنواتك المفضلة.';
+      el.selectedList.appendChild(empty);
+      return;
+    }
+
+    const byCat = new Map();
+    for (const id of selectedList) {
+      const ch = state.channelCache.get(id);
+      const cats = (ch && Array.isArray(ch.categories) && ch.categories.length) ? ch.categories : ['other'];
+      for (const slug of cats) {
+        if (!byCat.has(slug)) byCat.set(slug, []);
+        byCat.get(slug).push(ch || { id, name: id });
+      }
+    }
+
+    el.selStats.textContent = selectedList.length + ' قناة ضمن ' + byCat.size + ' تصنيف';
+    el.selectedList.innerHTML = '';
+
+    for (const [slug, channels] of byCat.entries()) {
+      const meta = state.categories.find(c => c.slug === slug);
+      const box = document.createElement('div');
+      box.className = 'sel-cat-box';
+
+      const row = document.createElement('div');
+      row.className = 'sel-cat-row';
+      const title = document.createElement('span');
+      title.textContent = (meta ? meta.name : slug) + ' (' + channels.length + ')';
+      const rmCat = document.createElement('button');
+      rmCat.type = 'button';
+      rmCat.className = 'pill-btn';
+      rmCat.style.padding = '3px 8px';
+      rmCat.style.fontSize = '11px';
+      rmCat.textContent = 'إزالة التصنيف';
+      rmCat.addEventListener('click', () => {
+        for (const ch of channels) state.selectedIds.delete(ch.id);
+        onSelectionChanged();
+      });
+      row.appendChild(title);
+      row.appendChild(rmCat);
+      box.appendChild(row);
+
+      const chips = document.createElement('div');
+      chips.className = 'sel-cat-channels';
+      for (const ch of channels.slice(0, 30)) {
+        const chip = document.createElement('span');
+        chip.className = 'ch-chip';
+        const nm = document.createElement('span');
+        nm.textContent = ch.name;
+        const rm = document.createElement('button');
+        rm.type = 'button';
+        rm.textContent = '×';
+        rm.title = 'إزالة القناة';
+        rm.addEventListener('click', () => {
+          state.selectedIds.delete(ch.id);
+          onSelectionChanged();
+        });
+        chip.appendChild(nm);
+        chip.appendChild(rm);
+        chips.appendChild(chip);
+      }
+      if (channels.length > 30) {
+        const more = document.createElement('span');
+        more.className = 'ch-chip';
+        more.textContent = '+' + (channels.length - 30) + ' أخرى';
+        chips.appendChild(more);
+      }
+      box.appendChild(chips);
+      el.selectedList.appendChild(box);
+    }
+  }
+
+  function onSelectionChanged() {
+    renderCategories();
+    renderSelectedSummary();
+    if (state.currentModalCat) renderModalChannelList();
+  }
+
+  async function openCategoryModal(cat) {
+    state.currentModalCat = cat;
+    el.modalTitle.textContent = cat.name + (cat.nameAr ? ' — ' + cat.nameAr : '');
+    el.modalSubtitle.textContent = 'جاري التحميل...';
+    el.modalSearchInput.value = '';
+    el.modalQualitySelect.value = 'ALL';
+    el.modalChannels.innerHTML = '';
+    el.catModal.classList.add('open');
+    await fetchModalCategoryChannels();
+  }
+
+  async function fetchModalCategoryChannels() {
+    if (!state.currentModalCat) return;
+    const slug = state.currentModalCat.slug;
+    const q = encodeURIComponent(el.modalSearchInput.value.trim());
+    const quality = encodeURIComponent(el.modalQualitySelect.value || 'ALL');
+    const res = await fetch(`/api/library/category/${encodeURIComponent(slug)}?search=${q}&quality=${quality}&limit=800`);
+    const data = await res.json();
+    state.modalItems = Array.isArray(data.items) ? data.items : [];
+    state.modalAllIds = Array.isArray(data.allIds) ? data.allIds : state.modalItems.map(x => x.id);
+    for (const ch of state.modalItems) state.channelCache.set(ch.id, ch);
+    el.modalSubtitle.textContent = 'إجمالي القنوات المطابقة: ' + (data.total || state.modalItems.length);
+    renderModalChannelList();
+  }
+
+  function renderModalChannelList() {
+    el.modalChannels.innerHTML = '';
+    let selectedHere = 0;
+    for (const ch of state.modalItems) {
+      if (state.selectedIds.has(ch.id)) selectedHere++;
+      el.modalChannels.appendChild(createChannelCard(ch, onSelectionChanged));
+    }
+    if (!state.modalItems.length) {
+      const p = document.createElement('p');
+      p.style.color = 'var(--muted)';
+      p.textContent = 'لا توجد قنوات مطابقة في هذا التصنيف.';
+      el.modalChannels.appendChild(p);
+    }
+    el.modalFootInfo.textContent = 'مختار في العرض الحالي: ' + selectedHere + ' من ' + state.modalItems.length;
+  }
+
+  function closeCategoryModal() {
+    state.currentModalCat = null;
+    el.catModal.classList.remove('open');
+  }
+
+  el.modalCloseBtn.addEventListener('click', closeCategoryModal);
+  el.modalDoneBtn.addEventListener('click', closeCategoryModal);
+  el.catModal.addEventListener('click', (e) => { if (e.target === el.catModal) closeCategoryModal(); });
+  el.modalSearchInput.addEventListener('input', () => {
+    clearTimeout(el.modalSearchInput._t);
+    el.modalSearchInput._t = setTimeout(fetchModalCategoryChannels, 180);
+  });
+  el.modalQualitySelect.addEventListener('change', fetchModalCategoryChannels);
+
+  el.modalSelectAllBtn.addEventListener('click', () => {
+    const useFiltered = el.modalSearchInput.value.trim() || el.modalQualitySelect.value !== 'ALL';
+    const targetIds = useFiltered ? state.modalItems.map(x => x.id) : state.modalAllIds;
+    for (const id of targetIds) state.selectedIds.add(id);
+    onSelectionChanged();
+    showToast('تم تحديد ' + targetIds.length + ' قناة');
+  });
+
+  el.modalDeselectAllBtn.addEventListener('click', () => {
+    const useFiltered = el.modalSearchInput.value.trim() || el.modalQualitySelect.value !== 'ALL';
+    const targetIds = useFiltered ? state.modalItems.map(x => x.id) : state.modalAllIds;
+    for (const id of targetIds) state.selectedIds.delete(id);
+    onSelectionChanged();
+    showToast('تم إلغاء تحديد قنوات التصنيف');
+  });
+
+  el.clearAllBtn.addEventListener('click', () => {
+    state.selectedIds.clear();
+    onSelectionChanged();
+  });
+
+  // Kind filter tabs
+  el.kindTabs.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-kind]');
+    if (!btn) return;
+    state.kindFilter = btn.getAttribute('data-kind') || 'all';
+    for (const b of el.kindTabs.querySelectorAll('button')) {
+      b.classList.toggle('active', b === btn);
+    }
+    renderCategories();
+  });
+
+  // Global search
+  async function runGlobalSearch() {
+    const q = el.globalSearch.value.trim();
+    el.clearSearchBtn.style.display = q ? 'inline-flex' : 'none';
+    if (!q) {
+      el.globalResults.classList.remove('open');
+      el.globalChannelResults.innerHTML = '';
+      return;
+    }
+    const res = await fetch('/api/library/search?q=' + encodeURIComponent(q) + '&limit=80');
+    const data = await res.json();
+    el.globalResults.classList.add('open');
+    el.globalResultsMeta.textContent = 'نتائج البحث عن "' + q + '": ' + (data.channels?.length || 0) + ' قناة';
+    el.globalChannelResults.innerHTML = '';
+    for (const ch of (data.channels || [])) {
+      el.globalChannelResults.appendChild(createChannelCard(ch, onSelectionChanged));
+    }
+  }
+  el.globalSearch.addEventListener('input', () => {
+    clearTimeout(el.globalSearch._t);
+    el.globalSearch._t = setTimeout(runGlobalSearch, 220);
+  });
+  el.clearSearchBtn.addEventListener('click', () => {
+    el.globalSearch.value = '';
+    runGlobalSearch();
+  });
+
+  // Proxy Mode UI
+  function setProxyMode(mode) {
+    state.proxyMode = mode;
+    for (const btn of el.proxyModeSeg.querySelectorAll('button')) {
+      btn.classList.toggle('active', btn.getAttribute('data-mode') === mode);
+    }
+    el.proxyFields.classList.toggle('hidden', mode === 'none');
+  }
+  el.proxyModeSeg.addEventListener('click', (e) => {
+    const btn = e.target.closest('button[data-mode]');
+    if (btn) setProxyMode(btn.getAttribute('data-mode') || 'none');
+  });
+
+  function showSavedResult(data) {
+    state.manifestUrl = data.manifestUrl;
+    state.configureUrl = data.configureUrl;
+    el.resultBox.classList.remove('hidden');
+    el.manifestUrlOut.textContent = data.manifestUrl;
+    const stremioProto = data.manifestUrl.replace(/^https?:\/\//i, 'stremio://');
+    el.openStremioBtn.href = stremioProto;
+    el.openStremioWebBtn.href = 'https://web.stremio.com/#/addons?addon=' + encodeURIComponent(data.manifestUrl);
+    el.openConfigPageBtn.href = data.configureUrl || ('/c/' + encodeURIComponent(data.clientId) + '/configure');
+    if (state.editToken && data.configureUrl) {
+      el.editKeyBlock.style.display = 'block';
+      el.editUrlOut.textContent = data.configureUrl + '#key=' + state.editToken;
+    } else {
+      el.editKeyBlock.style.display = 'none';
+    }
+    if (data.verification && data.verification.persisted) {
+      el.verifyOut.classList.remove('hidden');
+      el.verifyOut.textContent = '';
+      const b = document.createElement('b');
+      b.textContent = 'تم التحقق من الحفظ الفعلي على الخادم: ';
+      const sp = document.createElement('span');
+      sp.textContent = data.verification.resolvedChannelCount + ' قناة في ' + data.verification.catalogCount + ' تصنيف (' + (data.storage?.mode === 'postgres' ? 'PostgreSQL دائم' : 'تخزين محلي مؤقت') + ').';
+      el.verifyOut.appendChild(b);
+      el.verifyOut.appendChild(sp);
+    }
+    el.clientBadge.style.display = 'inline-block';
+    el.clientBadge.textContent = 'مكتبة: ' + data.clientId;
+    el.newLibBtn.style.display = 'inline-flex';
+  }
+
+  el.copyManifestBtn.addEventListener('click', async () => {
+    if (!state.manifestUrl) return;
+    try { await navigator.clipboard.writeText(state.manifestUrl); showToast('تم نسخ رابط Manifest بنجاح'); } catch(_) {}
+  });
+  el.copyEditUrlBtn.addEventListener('click', async () => {
+    const txt = el.editUrlOut.textContent || '';
+    if (!txt) return;
+    try { await navigator.clipboard.writeText(txt); showToast('تم نسخ رابط التعديل السري'); } catch(_) {}
+  });
+
+  el.openRestoreBtn.addEventListener('click', () => {
+    el.unlockBox.classList.toggle('hidden');
+    if (!el.unlockBox.classList.contains('hidden')) {
+      if (state.clientId && !el.unlockClientIdInput.value) el.unlockClientIdInput.value = state.clientId;
+      el.unlockClientIdInput.focus();
+    }
+  });
+
+  async function verifyLiveAddonEndpoints() {
+    if (!state.clientId) return;
+    el.verifyOut.classList.remove('hidden');
+    el.verifyOut.textContent = 'جاري فحص Manifest والكتالوجات فعلياً...';
+    try {
+      const manRes = await fetch('/c/' + encodeURIComponent(state.clientId) + '/manifest.json', { cache: 'no-store' });
+      const man = await manRes.json();
+      if (!manRes.ok || !Array.isArray(man.catalogs)) {
+        el.verifyOut.textContent = 'فشل فحص Manifest للعميل.';
+        return;
+      }
+      const catEntries = man.catalogs.filter(c => String(c.id || '').startsWith('sonix_cat_'));
+      let checkedChannels = 0;
+      if (catEntries.length > 0) {
+        const first = catEntries[0];
+        const catRes = await fetch('/c/' + encodeURIComponent(state.clientId) + '/catalog/tv/' + encodeURIComponent(first.id) + '.json', { cache: 'no-store' });
+        const catData = await catRes.json();
+        checkedChannels = Array.isArray(catData.metas) ? catData.metas.length : 0;
+      }
+      el.verifyOut.textContent = '';
+      const b = document.createElement('b');
+      b.textContent = 'فحص Stremio/Nuvio المباشر ناجح: ';
+      const sp = document.createElement('span');
+      sp.textContent = 'يحتوي Manifest (' + man.id + ' v' + man.version + ') على ' + catEntries.length + ' تصنيف، وأول كتالوج يعرض ' + checkedChannels + ' قناة فعلياً.';
+      el.verifyOut.appendChild(b);
+      el.verifyOut.appendChild(sp);
+    } catch (_) {
+      el.verifyOut.textContent = 'تعذر إتمام الفحص المباشر على الخادم.';
+    }
+  }
+  el.verifyLiveBtn.addEventListener('click', verifyLiveAddonEndpoints);
+
+  // Save / Update Client Library
+  el.saveBtn.addEventListener('click', async () => {
+    const selectedChannels = Array.from(state.selectedIds);
+    if (!selectedChannels.length) return showToast('اختر قناة واحدة على الأقل');
+
+    el.saveErrorBox.classList.add('hidden');
+    el.saveErrorBox.textContent = '';
+
+    const payload = {
+      selectedChannels,
+      homeCatalogs: el.homeCatalogsInput.checked,
+      showSetupCard: el.showSetupCardInput.checked,
+      proxyMode: state.proxyMode,
+      proxyUrl: el.proxyUrlInput.value.trim(),
+      proxyPassword: el.proxyPassInput.value,
+      keepExistingProxyPassword: state.hasSavedProxyPassword && !el.proxyPassInput.value,
+      showClean: el.showCleanInput.checked,
+    };
+
+    const isUpdate = Boolean(state.clientId && (state.editToken || state.isAuthorized));
+    const url = isUpdate ? `/api/clients/${encodeURIComponent(state.clientId)}` : '/api/clients';
+    const method = isUpdate ? 'PUT' : 'POST';
+    const headers = { 'Content-Type': 'application/json', 'X-Requested-With': 'sonix-ui' };
+    if (isUpdate && state.editToken) headers['Authorization'] = 'Bearer ' + state.editToken;
+
+    el.saveBtn.disabled = true;
+    try {
+      const res = await fetch(url, { method, headers, credentials: 'same-origin', body: JSON.stringify(payload) });
+      const data = await res.json();
+      if (!res.ok || !data?.verification?.persisted) {
+        const errMsg = data?.message || 'تعذر حفظ الإعدادات وتأكيد كتابتها في المخزن.';
+        el.saveErrorBox.textContent = errMsg;
+        el.saveErrorBox.classList.remove('hidden');
+        showToast(errMsg);
+        el.saveBtn.disabled = false;
+        return;
+      }
+      if (!isUpdate) {
+        state.clientId = data.clientId;
+        state.editToken = data.editToken;
+        try { history.replaceState(null, '', '/c/' + encodeURIComponent(state.clientId) + '/configure'); } catch(_) {}
+      }
+      state.isAuthorized = true;
+      state.hasSavedProxyPassword = Boolean(data.config?.hasProxyPassword);
+      el.proxyPassInput.value = '';
+      if (state.hasSavedProxyPassword) {
+        el.proxyPassLabel.textContent = 'كلمة مرور البروكسي (محفوظة ومشفرة — اتركها فارغة للإبقاء عليها)';
+      }
+      showSavedResult(data);
+      renderSelectedSummary();
+      showToast(isUpdate ? 'تم تحديث المكتبة والتحقق منها بنجاح' : 'تم إنشاء المكتبة والتحقق منها بنجاح');
+    } catch (err) {
+      const msg = 'حدث خطأ في الاتصال بالخادم أثناء الحفظ — لم يتم تأكيد حفظ المكتبة.';
+      el.saveErrorBox.textContent = msg;
+      el.saveErrorBox.classList.remove('hidden');
+      showToast(msg);
+    } finally {
+      el.saveBtn.disabled = state.selectedIds.size === 0;
+    }
+  });
+
+  function applyLoadedClient(data, tokenOpt) {
+    if (tokenOpt) state.editToken = tokenOpt;
+    state.isAuthorized = true;
+    el.unlockBox.classList.add('hidden');
+    state.selectedIds = new Set(data.config.selectedChannels || []);
+    for (const cat of (data.summary?.categories || [])) {
+      for (const ch of (cat.channels || [])) {
+        state.channelCache.set(ch.id, { ...ch, categories: [cat.slug] });
+      }
+    }
+    setProxyMode(data.config.proxyMode || 'none');
+    el.proxyUrlInput.value = data.config.proxyUrl || '';
+    state.hasSavedProxyPassword = Boolean(data.config.hasProxyPassword);
+    if (state.hasSavedProxyPassword) {
+      el.proxyPassLabel.textContent = 'كلمة مرور البروكسي (محفوظة ومشفرة — اتركها فارغة للإبقاء عليها)';
+    }
+    el.showCleanInput.checked = Boolean(data.config.showClean);
+    el.homeCatalogsInput.checked = Boolean(data.config.homeCatalogs);
+    el.showSetupCardInput.checked = Boolean(data.config.showSetupCard);
+    showSavedResult({
+      ...data,
+      clientId: state.clientId,
+      verification: {
+        persisted: true,
+        resolvedChannelCount: data.summary?.totalChannels ?? (data.config.selectedChannels || []).length,
+        catalogCount: data.summary?.totalCategories ?? 0,
+      },
+    });
+    onSelectionChanged();
+  }
+
+  // Unlock existing client config (supports Bearer Edit Key or same-browser HttpOnly owner cookie)
+  async function loadExistingClient(token, targetClientId) {
+    const cid = targetClientId || state.clientId;
+    if (!cid) return false;
+    const headers = { 'X-Requested-With': 'sonix-ui' };
+    if (token) headers['Authorization'] = 'Bearer ' + token;
+    const res = await fetch(`/api/clients/${encodeURIComponent(cid)}`, {
+      headers,
+      credentials: 'same-origin',
+    });
+    const data = await res.json();
+    if (!res.ok) {
+      el.unlockBox.classList.remove('hidden');
+      if (token) showToast('معرف المكتبة أو مفتاح الإدارة غير صحيح');
+      return false;
+    }
+    state.clientId = cid;
+    try { history.replaceState(null, '', '/c/' + encodeURIComponent(cid) + '/configure'); } catch(_) {}
+    applyLoadedClient(data, token || null);
+    showToast('تم استعادة مكتبتك المحفوظة بنجاح');
+    return true;
+  }
+
+  el.unlockForm.addEventListener('submit', async (e) => {
+    e.preventDefault();
+    const cid = el.unlockClientIdInput.value.trim() || state.clientId;
+    const tok = el.unlockTokenInput.value.trim();
+    if (!cid || !tok) return showToast('أدخل معرف المكتبة ومفتاح الإدارة');
+    await loadExistingClient(tok, cid);
+  });
+
+  // Initial Bootstrap
+  async function boot() {
+    try {
+      const [statusRes, libRes, sessionRes] = await Promise.all([
+        fetch('/api/status'),
+        fetch('/api/library?includeUnclassified=1'),
+        fetch('/api/session/recent', { credentials: 'same-origin' }).catch(() => null),
+      ]);
+      const status = await statusRes.json();
+      const lib = await libRes.json();
+      const sessionData = sessionRes && sessionRes.ok ? await sessionRes.json().catch(() => null) : null;
+
+      el.serverStatusBadge.className = 'status-pill ok';
+      el.serverStatusBadge.textContent = 'متصل بالخادم';
+
+      const isPg = status?.storage?.mode === 'postgres';
+      el.storageStatusBadge.className = 'status-pill ' + (isPg ? 'ok' : 'warn');
+      el.storageStatusBadge.textContent = isPg ? 'التخزين: PostgreSQL (دائم)' : 'التخزين: محلي مؤقت';
+
+      state.categories = lib.categories || [];
+      el.statCats.textContent = String(state.categories.length);
+      el.statChannels.textContent = String(lib.stats?.totalUniqueChannels || 0);
+      el.statCoverage.textContent = (lib.stats?.classificationCoveragePct || 0) + '%';
+
+      const warnMsg = status?.storage?.warning || status?.storage?.encryptionWarning;
+      if (warnMsg) {
+        el.storageNotice.classList.remove('hidden');
+        el.storageNotice.textContent = '';
+        const b = document.createElement('b');
+        b.textContent = 'تنبيه بيئة التشغيل: ';
+        const sp = document.createElement('span');
+        sp.textContent = warnMsg;
+        el.storageNotice.appendChild(b);
+        el.storageNotice.appendChild(sp);
+      }
+
+      renderCategories();
+      renderSelectedSummary();
+
+      if (state.clientId) {
+        el.clientBadge.style.display = 'inline-block';
+        el.clientBadge.textContent = 'مكتبة: ' + state.clientId;
+        el.newLibBtn.style.display = 'inline-flex';
+        el.unlockClientIdInput.value = state.clientId;
+        if (state.editToken) {
+          await loadExistingClient(state.editToken, state.clientId);
+        } else {
+          // Try seamless same-browser HttpOnly cookie unlock before showing manual unlock form
+          const unlockedByCookie = await loadExistingClient(null, state.clientId);
+          if (!unlockedByCookie) {
+            el.unlockBox.classList.remove('hidden');
+          }
+        }
+      } else if (sessionData && sessionData.hasSession && sessionData.clientId) {
+        // Returning user opened root /configure: offer 1-click jump/restore of their recent library
+        el.storageNotice.classList.remove('hidden');
+        const row = document.createElement('div');
+        row.style.cssText = 'display:flex;align-items:center;gap:10px;flex-wrap:wrap;width:100%;justify-content:space-between';
+        const txt = document.createElement('span');
+        txt.textContent = 'تم العثور على مكتبتك المحفوظة (' + sessionData.clientId + ' — ' + (sessionData.summary?.totalChannels || 0) + ' قناة).';
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.className = 'btn btn-sm';
+        btn.textContent = 'استعادة مكتبتي المحفوظة';
+        btn.addEventListener('click', () => loadExistingClient(null, sessionData.clientId));
+        row.appendChild(txt);
+        row.appendChild(btn);
+        el.storageNotice.appendChild(row);
+      }
+    } catch (err) {
+      el.serverStatusBadge.className = 'status-pill err';
+      el.serverStatusBadge.textContent = 'تعذر الاتصال بالخادم';
+      showToast('تعذر تحميل مكتبة القنوات');
+    }
+  }
+
+  boot();
+})();
+</script>
+</body>
+</html>
