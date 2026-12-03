@@ -25,3 +25,17 @@ jobs:
           username_github: "kyanik010"
           beamup_host: "a.baby-beamup.club"
           project_name: "sonix-addons-docker"
+
+      - name: Set canonical public URL in BeamUp
+        shell: bash
+        env:
+          SSH_PRIVATE_KEY: ${{ secrets.SSH_PRIVATE_KEY }}
+        run: |
+          set -euo pipefail
+          mkdir -p ~/.ssh
+          chmod 700 ~/.ssh
+          printf '%s\\n' "$SSH_PRIVATE_KEY" > ~/.ssh/id_rsa
+          chmod 600 ~/.ssh/id_rsa
+          ssh-keyscan -H a.baby-beamup.club >> ~/.ssh/known_hosts
+          ssh -i ~/.ssh/id_rsa -o IdentitiesOnly=yes dokku@a.baby-beamup.club config:set 7a58c5a61c6a/sonix-addons-docker PUBLIC_BASE_URL=https://28f6c7afa502-sonix-addons-docker.baby-beamup.club
+          rm -f ~/.ssh/id_rsa
